@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studio Mercato | 小型電商展示站</title>
+    <meta
+      name="description"
+      content="質感選物電商展示站，展示精選商品、品牌故事與購物車互動。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#top">
+          <span class="brand-mark">SM</span>
+          <span class="brand-copy">
+            <strong>Studio Mercato</strong>
+            <small>Objects for slower living</small>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="主要導覽">
+          <a href="#products">本季選物</a>
+          <a href="#story">品牌故事</a>
+          <a href="#journal">靈感誌</a>
+        </nav>
+
+        <button class="cart-button" id="open-cart" type="button">
+          購物車
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">2026 春季選物</p>
+            <h1>把日常用品，做成你會想慢慢收藏的樣子。</h1>
+            <p class="hero-text">
+              這是一個小型電商展示站範例，主打質感家居與工作桌面選物。
+              你可以把它當成作品集起點，也能繼續接上真實購物流程與後端。
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#products">逛逛精選商品</a>
+              <a class="button button-secondary" href="#story">看看品牌故事</a>
+            </div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="hero-card hero-card-main">
+              <span>限量上架</span>
+              <strong>Contour Lamp</strong>
+              <p>暖白光、霧面鋁材、適合夜讀與桌邊氛圍。</p>
+            </div>
+            <div class="hero-card hero-card-accent">
+              <span>Best Seller</span>
+              <strong>Fold Mug</strong>
+              <p>可堆疊陶杯，專為小坪數收納設計。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats">
+          <article>
+            <strong>32+</strong>
+            <span>精選商品</span>
+          </article>
+          <article>
+            <strong>4.9/5</strong>
+            <span>顧客評價</span>
+          </article>
+          <article>
+            <strong>48hr</strong>
+            <span>快速出貨</span>
+          </article>
+        </section>
+
+        <section class="categories" aria-label="商品分類">
+          <article>
+            <p>Desk</p>
+            <h2>桌面選物</h2>
+          </article>
+          <article>
+            <p>Living</p>
+            <h2>居家燈飾</h2>
+          </article>
+          <article>
+            <p>Carry</p>
+            <h2>外出配件</h2>
+          </article>
+        </section>
+
+        <section class="product-section" id="products">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Featured Products</p>
+              <h2>本季人氣商品</h2>
+            </div>
+            <p>
+              這裡示範商品卡、價格、標籤與加入購物車互動。之後可以很自然接上 API
+              或資料庫。
+            </p>
+          </div>
+
+          <div class="product-grid" id="product-grid"></div>
+        </section>
+
+        <section class="story-section" id="story">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Brand Story</p>
+              <h2>給不喜歡過度喧鬧的人，一些靜一點的設計。</h2>
+            </div>
+            <p>
+              Studio Mercato
+              以材質、比例與日常使用感為核心。每一件商品都希望兼具功能性與收藏感，讓空間更有呼吸。
+            </p>
+          </div>
+
+          <div class="story-layout">
+            <article class="story-quote">
+              <p>
+                “我們想賣的不是大量堆疊的商品，而是使用一年後你仍然會喜歡的物件。”
+              </p>
+            </article>
+            <article class="story-card">
+              <span>Material First</span>
+              <strong>天然木紋、霧面金屬、低彩度布料</strong>
+            </article>
+            <article class="story-card">
+              <span>Small Batch</span>
+              <strong>小批量採購，保留選物店的節奏與溫度</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="journal-section" id="journal">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Journal</p>
+              <h2>靈感誌</h2>
+            </div>
+            <p>用內容把品牌風格建立起來，也是電商網站很常見的延伸做法。</p>
+          </div>
+
+          <div class="journal-grid">
+            <article>
+              <span>01</span>
+              <h3>小空間桌面佈置 3 個重點</h3>
+              <p>從燈光、收納到色溫搭配，讓工作區更舒服。</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h3>陶器與金屬材質如何混搭</h3>
+              <p>保留冷暖對比，空間會更有層次。</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3>如何替產品頁寫出更有感的文案</h3>
+              <p>少一點規格堆疊，多一點使用情境與材料語言。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="newsletter">
+          <div>
+            <p class="eyebrow">Stay in touch</p>
+            <h2>訂閱新品通知與限時活動</h2>
+          </div>
+          <form class="newsletter-form">
+            <input type="email" placeholder="輸入你的 Email" aria-label="Email" />
+            <button class="button button-primary" type="submit">立即訂閱</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
+      <div class="cart-header">
+        <div>
+          <p class="eyebrow">Cart</p>
+          <h2>你的購物車</h2>
+        </div>
+        <button class="cart-close" id="close-cart" type="button" aria-label="關閉購物車">
+          ×
+        </button>
+      </div>
+
+      <div class="cart-items" id="cart-items">
+        <p class="cart-empty">目前還沒有商品，先加入幾個喜歡的選物吧。</p>
+      </div>
+
+      <div class="cart-footer">
+        <div class="cart-total">
+          <span>總計</span>
+          <strong id="cart-total">NT$ 0</strong>
+        </div>
+        <button class="button button-primary button-wide" type="button">前往結帳</button>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="backdrop" hidden></div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
