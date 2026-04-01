@@ -31,6 +31,7 @@
           <a href="#products">本季選物</a>
           <a href="#story">品牌故事</a>
           <a href="#journal">靈感誌</a>
+          <a href="./cart.html">購物車頁</a>
         </nav>
 
         <button class="cart-button" id="open-cart" type="button">
@@ -45,12 +46,12 @@
             <p class="eyebrow">2026 春季選物</p>
             <h1>把日常用品，做成你會想慢慢收藏的樣子。</h1>
             <p class="hero-text">
-              這是一個小型電商展示站範例，主打質感家居與工作桌面選物。
-              你可以把它當成作品集起點，也能繼續接上真實購物流程與後端。
+              一個偏向設計選物品牌語感的小型電商首頁，聚焦桌面、居家與外出配件，
+              用更安靜的色彩和留白去呈現商品。
             </p>
             <div class="hero-actions">
               <a class="button button-primary" href="#products">逛逛精選商品</a>
-              <a class="button button-secondary" href="#story">看看品牌故事</a>
+              <a class="button button-secondary" href="./product.html?id=8">看本季主打</a>
             </div>
           </div>
 
@@ -105,9 +106,49 @@
               <h2>本季人氣商品</h2>
             </div>
             <p>
-              這裡示範商品卡、價格、標籤與加入購物車互動。之後可以很自然接上 API
-              或資料庫。
+              先用首頁展示完整商品列表、篩選與加入購物車互動，接著再延伸到商品詳情、
+              購物車和結帳流程。
             </p>
+          </div>
+
+          <div class="catalog-toolbar">
+            <div class="catalog-search">
+              <label class="sr-only" for="search-input">搜尋商品</label>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="搜尋商品名稱或關鍵字"
+              />
+            </div>
+
+            <div class="catalog-filters" id="category-filters">
+              <button class="filter-chip is-active" type="button" data-category="all">
+                全部
+              </button>
+              <button class="filter-chip" type="button" data-category="desk">
+                桌面
+              </button>
+              <button class="filter-chip" type="button" data-category="living">
+                居家
+              </button>
+              <button class="filter-chip" type="button" data-category="carry">
+                外出
+              </button>
+            </div>
+
+            <div class="catalog-sort">
+              <label for="sort-select">排序</label>
+              <select id="sort-select">
+                <option value="featured">精選排序</option>
+                <option value="price-asc">價格低到高</option>
+                <option value="price-desc">價格高到低</option>
+                <option value="rating-desc">評價最高</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="catalog-summary">
+            <p id="catalog-status">目前共有 9 件商品</p>
           </div>
 
           <div class="product-grid" id="product-grid"></div>
@@ -199,16 +240,30 @@
       </div>
 
       <div class="cart-footer">
+        <div class="cart-summary-lines">
+          <div class="cart-summary-line">
+            <span>商品小計</span>
+            <strong id="cart-subtotal">NT$ 0</strong>
+          </div>
+          <div class="cart-summary-line">
+            <span>運費</span>
+            <strong id="cart-shipping">NT$ 0</strong>
+          </div>
+        </div>
         <div class="cart-total">
           <span>總計</span>
           <strong id="cart-total">NT$ 0</strong>
         </div>
-        <button class="button button-primary button-wide" type="button">前往結帳</button>
+        <div class="drawer-actions">
+          <a class="button button-secondary button-wide" href="./cart.html">查看購物車</a>
+          <a class="button button-primary button-wide" href="./checkout.html">前往結帳</a>
+        </div>
       </div>
     </aside>
 
     <div class="backdrop" id="backdrop" hidden></div>
 
+    <script src="./store.js"></script>
     <script src="./script.js"></script>
   </body>
 </html>

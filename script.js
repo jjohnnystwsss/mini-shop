@@ -1,74 +1,80 @@
-const products = [
-  {
-    id: 1,
-    name: "Contour Lamp",
-    tag: "New Arrival",
-    price: 2680,
-    description: "暖白光桌燈，適合夜讀、工作與安靜角落。",
-    background:
-      "linear-gradient(160deg, rgba(250,240,229,1) 0%, rgba(213,156,128,1) 100%)",
-  },
-  {
-    id: 2,
-    name: "Fold Mug",
-    tag: "Best Seller",
-    price: 980,
-    description: "可堆疊陶杯，讓小空間收納更俐落。",
-    background:
-      "linear-gradient(160deg, rgba(234,232,228,1) 0%, rgba(147,126,111,1) 100%)",
-  },
-  {
-    id: 3,
-    name: "Canvas Tote",
-    tag: "Limited",
-    price: 1280,
-    description: "厚磅帆布提袋，適合通勤與週末採買。",
-    background:
-      "linear-gradient(160deg, rgba(241,227,206,1) 0%, rgba(180,103,62,1) 100%)",
-  },
-  {
-    id: 4,
-    name: "Oak Stand",
-    tag: "Studio Pick",
-    price: 1580,
-    description: "實木筆電架，讓桌面角度更舒適俐落。",
-    background:
-      "linear-gradient(160deg, rgba(239,228,215,1) 0%, rgba(127,86,51,1) 100%)",
-  },
-];
+const { addToCart, formatPrice, getCartSummary, products, syncCartCount, updateCartItemQuantity, removeFromCart } =
+  window.StudioMercatoStore;
 
 const productGrid = document.querySelector("#product-grid");
-const cartCount = document.querySelector("#cart-count");
 const cartItems = document.querySelector("#cart-items");
+const cartSubtotal = document.querySelector("#cart-subtotal");
+const cartShipping = document.querySelector("#cart-shipping");
 const cartTotal = document.querySelector("#cart-total");
 const cartDrawer = document.querySelector("#cart-drawer");
 const backdrop = document.querySelector("#backdrop");
 const openCartButton = document.querySelector("#open-cart");
 const closeCartButton = document.querySelector("#close-cart");
+const searchInput = document.querySelector("#search-input");
+const sortSelect = document.querySelector("#sort-select");
+const catalogStatus = document.querySelector("#catalog-status");
 
-let cart = [];
+let selectedCategory = "all";
+let searchTerm = "";
+let selectedSort = "featured";
 
-function formatPrice(value) {
-  return `NT$ ${value.toLocaleString("zh-TW")}`;
+function getVisibleProducts() {
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+
+  const filtered = products.filter((product) => {
+    const matchesCategory =
+      selectedCategory === "all" || product.category === selectedCategory;
+
+    const matchesSearch =
+      !normalizedSearch ||
+      product.name.toLowerCase().includes(normalizedSearch) ||
+      product.description.toLowerCase().includes(normalizedSearch) ||
+      product.keywords.some((keyword) => keyword.includes(normalizedSearch));
+
+    return matchesCategory && matchesSearch;
+  });
+
+  const sorted = [...filtered];
+
+  if (selectedSort === "price-asc") sorted.sort((a, b) => a.price - b.price);
+  if (selectedSort === "price-desc") sorted.sort((a, b) => b.price - a.price);
+  if (selectedSort === "rating-desc") sorted.sort((a, b) => b.rating - a.rating);
+
+  return sorted;
 }
 
 function renderProducts() {
-  productGrid.innerHTML = products
+  const visibleProducts = getVisibleProducts();
+  catalogStatus.textContent = `目前共有 ${visibleProducts.length} 件商品`;
+
+  if (!visibleProducts.length) {
+    productGrid.innerHTML =
+      '<article class="product-card"><div class="product-body"><h3>找不到符合條件的商品</h3><p>試著換個關鍵字，或切換其他分類看看。</p></div></article>';
+    return;
+  }
+
+  productGrid.innerHTML = visibleProducts
     .map(
       (product) => `
         <article class="product-card">
-          <div class="product-art" style="background:${product.background}">
-            <div class="product-shape"></div>
-          </div>
+          <a class="product-link" href="./product.html?id=${product.id}">
+            <div class="product-art" style="background:${product.background}">
+              <div class="product-shape"></div>
+            </div>
+          </a>
           <div class="product-body">
             <span class="product-tag">${product.tag}</span>
             <h3>${product.name}</h3>
             <p>${product.description}</p>
+            <span class="product-rating">★ ${product.rating.toFixed(1)}</span>
             <div class="product-meta">
               <span class="product-price">${formatPrice(product.price)}</span>
-              <button class="button add-to-cart" type="button" data-id="${product.id}">
-                加入購物車
-              </button>
+              <div class="product-meta-actions">
+                <a class="text-link" href="./product.html?id=${product.id}">看詳情</a>
+                <button class="button add-to-cart" type="button" data-add-id="${product.id}">
+                  加入購物車
+                </button>
+              </div>
             </div>
           </div>
         </article>
@@ -77,32 +83,45 @@ function renderProducts() {
     .join("");
 }
 
-function renderCart() {
-  cartCount.textContent = String(cart.length);
+function renderDrawerCart() {
+  const { items, subtotal, shipping, total } = getCartSummary();
 
-  if (!cart.length) {
+  syncCartCount();
+  cartSubtotal.textContent = formatPrice(subtotal);
+  cartShipping.textContent = formatPrice(shipping);
+  cartTotal.textContent = formatPrice(total);
+
+  if (!items.length) {
     cartItems.innerHTML =
       '<p class="cart-empty">目前還沒有商品，先加入幾個喜歡的選物吧。</p>';
-    cartTotal.textContent = formatPrice(0);
     return;
   }
 
-  cartItems.innerHTML = cart
+  cartItems.innerHTML = items
     .map(
       (item) => `
         <article class="cart-item">
-          <div>
+          <div class="cart-item-main">
             <strong>${item.name}</strong>
-            <p>${formatPrice(item.price)}</p>
+            <p>${formatPrice(item.price)} / 件</p>
+            <div class="cart-item-controls">
+              <button class="quantity-button" type="button" data-decrease-id="${item.id}">
+                −
+              </button>
+              <span>數量 ${item.quantity}</span>
+              <button class="quantity-button" type="button" data-increase-id="${item.id}">
+                +
+              </button>
+            </div>
           </div>
-          <button type="button" data-remove-id="${item.id}">移除</button>
+          <div class="cart-item-main">
+            <strong class="cart-line-price">${formatPrice(item.price * item.quantity)}</strong>
+            <button type="button" data-remove-id="${item.id}">移除</button>
+          </div>
         </article>
       `
     )
     .join("");
-
-  const total = cart.reduce((sum, item) => sum + item.price, 0);
-  cartTotal.textContent = formatPrice(total);
 }
 
 function openCart() {
@@ -118,34 +137,59 @@ function closeCart() {
 }
 
 document.addEventListener("click", (event) => {
-  const addButton = event.target.closest("[data-id]");
+  const addButton = event.target.closest("[data-add-id]");
   const removeButton = event.target.closest("[data-remove-id]");
+  const increaseButton = event.target.closest("[data-increase-id]");
+  const decreaseButton = event.target.closest("[data-decrease-id]");
+  const categoryButton = event.target.closest("[data-category]");
 
   if (addButton) {
-    const productId = Number(addButton.dataset.id);
-    const product = products.find((item) => item.id === productId);
-
-    if (!product) return;
-
-    cart = [...cart, product];
-    renderCart();
+    addToCart(Number(addButton.dataset.addId), 1);
+    renderDrawerCart();
     openCart();
   }
 
   if (removeButton) {
-    const productId = Number(removeButton.dataset.removeId);
-    const index = cart.findIndex((item) => item.id === productId);
+    removeFromCart(Number(removeButton.dataset.removeId));
+    renderDrawerCart();
+  }
 
-    if (index === -1) return;
+  if (increaseButton) {
+    const id = Number(increaseButton.dataset.increaseId);
+    const item = getCartSummary().items.find((entry) => entry.id === id);
+    if (item) updateCartItemQuantity(id, item.quantity + 1);
+    renderDrawerCart();
+  }
 
-    cart = cart.filter((_, itemIndex) => itemIndex !== index);
-    renderCart();
+  if (decreaseButton) {
+    const id = Number(decreaseButton.dataset.decreaseId);
+    const item = getCartSummary().items.find((entry) => entry.id === id);
+    if (item) updateCartItemQuantity(id, item.quantity - 1);
+    renderDrawerCart();
+  }
+
+  if (categoryButton) {
+    selectedCategory = categoryButton.dataset.category;
+    document.querySelectorAll(".filter-chip").forEach((button) => {
+      button.classList.toggle("is-active", button === categoryButton);
+    });
+    renderProducts();
   }
 });
 
 openCartButton.addEventListener("click", openCart);
 closeCartButton.addEventListener("click", closeCart);
 backdrop.addEventListener("click", closeCart);
+
+searchInput.addEventListener("input", (event) => {
+  searchTerm = event.target.value;
+  renderProducts();
+});
+
+sortSelect.addEventListener("change", (event) => {
+  selectedSort = event.target.value;
+  renderProducts();
+});
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeCart();
@@ -159,4 +203,4 @@ document.querySelector(".newsletter-form").addEventListener("submit", (event) =>
 });
 
 renderProducts();
-renderCart();
+renderDrawerCart();
