@@ -35,7 +35,7 @@ function renderProducts(products, formatPrice) {
 
   if (!visibleProducts.length) {
     productGrid.innerHTML =
-      '<article class="product-card"><div class="product-body"><h3>找不到符合條件的商品</h3><p>試著換個關鍵字，或切換其他分類看看。</p></div></article>';
+          '<article class="product-card"><div class="product-body"><h3>找不到符合條件的商品</h3><p>試著換個關鍵字，或切換其他分類看看。</p></div></article>';
     return;
   }
 
@@ -43,7 +43,7 @@ function renderProducts(products, formatPrice) {
     .map(
       (product) => `
         <article class="product-card">
-          <a class="product-link" href="./product.html?id=${product.id}">
+          <a class="product-link" href="./product.html?id=${product.id}&v=20260402c">
             <div class="product-art" style="background:${product.background}">
               <img class="product-visual" src="${product.image}" alt="${product.name}" />
               <div class="product-shape">
@@ -66,7 +66,7 @@ function renderProducts(products, formatPrice) {
                 <small class="product-compare-price">${formatPrice(product.compareAtPrice)}</small>
               </div>
               <div class="product-meta-actions">
-                <a class="text-link" href="./product.html?id=${product.id}">看詳情</a>
+                <a class="text-link" href="./product.html?id=${product.id}&v=20260402c">看詳情</a>
                 <button class="button add-to-cart" type="button" data-add-id="${product.id}">
                   加入購物車
                 </button>

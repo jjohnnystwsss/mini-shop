@@ -43,7 +43,7 @@ function renderProduct() {
       </div>
       <div class="hero-actions">
         <button class="button button-primary" id="detail-add" type="button">加入購物車</button>
-        <a class="button button-secondary" href="./cart.html">直接前往購物車</a>
+        <a class="button button-secondary" href="./cart.html?v=20260402c">直接前往購物車</a>
       </div>
       <ul class="spec-list">
         ${product.specs.map((spec) => `<li>${spec}</li>`).join("")}
