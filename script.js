@@ -1,24 +1,8 @@
-const { addToCart, formatPrice, getCartSummary, products, syncCartCount, updateCartItemQuantity, removeFromCart } =
-  window.StudioMercatoStore;
-
-const productGrid = document.querySelector("#product-grid");
-const cartItems = document.querySelector("#cart-items");
-const cartSubtotal = document.querySelector("#cart-subtotal");
-const cartShipping = document.querySelector("#cart-shipping");
-const cartTotal = document.querySelector("#cart-total");
-const cartDrawer = document.querySelector("#cart-drawer");
-const backdrop = document.querySelector("#backdrop");
-const openCartButton = document.querySelector("#open-cart");
-const closeCartButton = document.querySelector("#close-cart");
-const searchInput = document.querySelector("#search-input");
-const sortSelect = document.querySelector("#sort-select");
-const catalogStatus = document.querySelector("#catalog-status");
-
 let selectedCategory = "all";
 let searchTerm = "";
 let selectedSort = "featured";
 
-function getVisibleProducts() {
+function getVisibleProducts(products) {
   const normalizedSearch = searchTerm.trim().toLowerCase();
 
   const filtered = products.filter((product) => {
@@ -43,8 +27,10 @@ function getVisibleProducts() {
   return sorted;
 }
 
-function renderProducts() {
-  const visibleProducts = getVisibleProducts();
+function renderProducts(products, formatPrice) {
+  const productGrid = document.querySelector("#product-grid");
+  const catalogStatus = document.querySelector("#catalog-status");
+  const visibleProducts = getVisibleProducts(products);
   catalogStatus.textContent = `目前共有 ${visibleProducts.length} 件商品`;
 
   if (!visibleProducts.length) {
@@ -59,7 +45,14 @@ function renderProducts() {
         <article class="product-card">
           <a class="product-link" href="./product.html?id=${product.id}">
             <div class="product-art" style="background:${product.background}">
-              <div class="product-shape"></div>
+              <img class="product-visual" src="${product.image}" alt="${product.name}" />
+              <div class="product-shape">
+                <div class="product-media-copy">
+                  <span class="product-media-chip">${product.mediaLabel}</span>
+                  <strong>${product.name}</strong>
+                  <small>${product.material}</small>
+                </div>
+              </div>
             </div>
           </a>
           <div class="product-body">
@@ -68,7 +61,10 @@ function renderProducts() {
             <p>${product.description}</p>
             <span class="product-rating">★ ${product.rating.toFixed(1)}</span>
             <div class="product-meta">
-              <span class="product-price">${formatPrice(product.price)}</span>
+              <div class="product-price-block">
+                <span class="product-price">${formatPrice(product.price)}</span>
+                <small class="product-compare-price">${formatPrice(product.compareAtPrice)}</small>
+              </div>
               <div class="product-meta-actions">
                 <a class="text-link" href="./product.html?id=${product.id}">看詳情</a>
                 <button class="button add-to-cart" type="button" data-add-id="${product.id}">
@@ -83,7 +79,11 @@ function renderProducts() {
     .join("");
 }
 
-function renderDrawerCart() {
+function renderDrawerCart(getCartSummary, syncCartCount, formatPrice) {
+  const cartItems = document.querySelector("#cart-items");
+  const cartSubtotal = document.querySelector("#cart-subtotal");
+  const cartShipping = document.querySelector("#cart-shipping");
+  const cartTotal = document.querySelector("#cart-total");
   const { items, subtotal, shipping, total } = getCartSummary();
 
   syncCartCount();
@@ -124,83 +124,119 @@ function renderDrawerCart() {
     .join("");
 }
 
-function openCart() {
+function openCart(cartDrawer, backdrop) {
   cartDrawer.classList.add("is-open");
   cartDrawer.setAttribute("aria-hidden", "false");
   backdrop.hidden = false;
 }
 
-function closeCart() {
+function closeCart(cartDrawer, backdrop) {
   cartDrawer.classList.remove("is-open");
   cartDrawer.setAttribute("aria-hidden", "true");
   backdrop.hidden = true;
 }
 
-document.addEventListener("click", (event) => {
-  const addButton = event.target.closest("[data-add-id]");
-  const removeButton = event.target.closest("[data-remove-id]");
-  const increaseButton = event.target.closest("[data-increase-id]");
-  const decreaseButton = event.target.closest("[data-decrease-id]");
-  const categoryButton = event.target.closest("[data-category]");
+function initHomePage() {
+  const store = window.StudioMercatoStore;
 
-  if (addButton) {
-    addToCart(Number(addButton.dataset.addId), 1);
-    renderDrawerCart();
-    openCart();
+  if (!store) return;
+
+  const {
+    addToCart,
+    formatPrice,
+    getCartSummary,
+    products,
+    syncCartCount,
+    updateCartItemQuantity,
+    removeFromCart,
+  } = store;
+
+  const cartDrawer = document.querySelector("#cart-drawer");
+  const backdrop = document.querySelector("#backdrop");
+  const openCartButton = document.querySelector("#open-cart");
+  const closeCartButton = document.querySelector("#close-cart");
+  const searchInput = document.querySelector("#search-input");
+  const sortSelect = document.querySelector("#sort-select");
+  const newsletterForm = document.querySelector(".newsletter-form");
+
+  if (!cartDrawer || !backdrop || !openCartButton || !closeCartButton || !searchInput || !sortSelect) {
+    return;
   }
 
-  if (removeButton) {
-    removeFromCart(Number(removeButton.dataset.removeId));
-    renderDrawerCart();
-  }
+  document.addEventListener("click", (event) => {
+    const addButton = event.target.closest("[data-add-id]");
+    const removeButton = event.target.closest("[data-remove-id]");
+    const increaseButton = event.target.closest("[data-increase-id]");
+    const decreaseButton = event.target.closest("[data-decrease-id]");
+    const categoryButton = event.target.closest("[data-category]");
 
-  if (increaseButton) {
-    const id = Number(increaseButton.dataset.increaseId);
-    const item = getCartSummary().items.find((entry) => entry.id === id);
-    if (item) updateCartItemQuantity(id, item.quantity + 1);
-    renderDrawerCart();
-  }
+    if (addButton) {
+      addToCart(Number(addButton.dataset.addId), 1);
+      renderDrawerCart(getCartSummary, syncCartCount, formatPrice);
+      openCart(cartDrawer, backdrop);
+    }
 
-  if (decreaseButton) {
-    const id = Number(decreaseButton.dataset.decreaseId);
-    const item = getCartSummary().items.find((entry) => entry.id === id);
-    if (item) updateCartItemQuantity(id, item.quantity - 1);
-    renderDrawerCart();
-  }
+    if (removeButton) {
+      removeFromCart(Number(removeButton.dataset.removeId));
+      renderDrawerCart(getCartSummary, syncCartCount, formatPrice);
+    }
 
-  if (categoryButton) {
-    selectedCategory = categoryButton.dataset.category;
-    document.querySelectorAll(".filter-chip").forEach((button) => {
-      button.classList.toggle("is-active", button === categoryButton);
+    if (increaseButton) {
+      const id = Number(increaseButton.dataset.increaseId);
+      const item = getCartSummary().items.find((entry) => entry.id === id);
+      if (item) updateCartItemQuantity(id, item.quantity + 1);
+      renderDrawerCart(getCartSummary, syncCartCount, formatPrice);
+    }
+
+    if (decreaseButton) {
+      const id = Number(decreaseButton.dataset.decreaseId);
+      const item = getCartSummary().items.find((entry) => entry.id === id);
+      if (item) updateCartItemQuantity(id, item.quantity - 1);
+      renderDrawerCart(getCartSummary, syncCartCount, formatPrice);
+    }
+
+    if (categoryButton) {
+      selectedCategory = categoryButton.dataset.category;
+      document.querySelectorAll(".filter-chip").forEach((button) => {
+        button.classList.toggle("is-active", button === categoryButton);
+      });
+      renderProducts(products, formatPrice);
+    }
+  });
+
+  openCartButton.addEventListener("click", () => openCart(cartDrawer, backdrop));
+  closeCartButton.addEventListener("click", () => closeCart(cartDrawer, backdrop));
+  backdrop.addEventListener("click", () => closeCart(cartDrawer, backdrop));
+
+  searchInput.addEventListener("input", (event) => {
+    searchTerm = event.target.value;
+    renderProducts(products, formatPrice);
+  });
+
+  sortSelect.addEventListener("change", (event) => {
+    selectedSort = event.target.value;
+    renderProducts(products, formatPrice);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeCart(cartDrawer, backdrop);
+  });
+
+  if (newsletterForm) {
+    newsletterForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const button = event.currentTarget.querySelector("button");
+      button.textContent = "已訂閱";
+      button.disabled = true;
     });
-    renderProducts();
   }
-});
 
-openCartButton.addEventListener("click", openCart);
-closeCartButton.addEventListener("click", closeCart);
-backdrop.addEventListener("click", closeCart);
+  renderProducts(products, formatPrice);
+  renderDrawerCart(getCartSummary, syncCartCount, formatPrice);
+}
 
-searchInput.addEventListener("input", (event) => {
-  searchTerm = event.target.value;
-  renderProducts();
-});
-
-sortSelect.addEventListener("change", (event) => {
-  selectedSort = event.target.value;
-  renderProducts();
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeCart();
-});
-
-document.querySelector(".newsletter-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const button = event.currentTarget.querySelector("button");
-  button.textContent = "已訂閱";
-  button.disabled = true;
-});
-
-renderProducts();
-renderDrawerCart();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initHomePage);
+} else {
+  initHomePage();
+}
