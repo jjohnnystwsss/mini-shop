@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studio Mercato | 後台訂單</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=20260402mvp" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="./index.html?v=20260402c">
+          <span class="brand-mark">SM</span>
+          <span class="brand-copy">
+            <strong>Studio Mercato</strong>
+            <small>Admin Orders</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主要導覽">
+          <a href="./index.html?v=20260402c">前台首頁</a>
+          <a href="./admin-products.html?v=20260402mvp">商品管理</a>
+          <a href="./admin-orders.html?v=20260402mvp">訂單管理</a>
+        </nav>
+      </header>
+
+      <main class="subpage-main">
+        <section class="subpage-hero">
+          <p class="eyebrow">Admin</p>
+          <h1>訂單管理</h1>
+          <p>這裡能查看新訂單、收件資料與商品明細，也能更新訂單狀態。</p>
+        </section>
+
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <h2>訂單列表</h2>
+          </div>
+          <div class="admin-list" id="order-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./store.js?v=20260402mvp"></script>
+    <script src="./admin-orders.js?v=20260402mvp"></script>
+  </body>
+</html>

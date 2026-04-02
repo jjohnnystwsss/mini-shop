@@ -1006,6 +1006,109 @@ textarea {
   line-height: 1.8;
 }
 
+.admin-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 20px;
+}
+
+.admin-panel {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: rgba(251, 248, 242, 0.9);
+  box-shadow: var(--shadow);
+}
+
+.admin-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-panel-head h2,
+.admin-card h3 {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+}
+
+.admin-list {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-card {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.admin-card p,
+.admin-form label {
+  color: var(--muted);
+}
+
+.admin-card-meta {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+}
+
+.admin-card-order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.admin-card-order-main {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-order-items,
+.admin-form {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-order-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.admin-form label {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.admin-form input,
+.admin-form textarea,
+.admin-card-meta select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1025,7 +1128,8 @@ textarea {
   .section-heading,
   .cart-page-layout,
   .checkout-layout,
-  .product-detail {
+  .product-detail,
+  .admin-layout {
     grid-template-columns: 1fr;
   }
 

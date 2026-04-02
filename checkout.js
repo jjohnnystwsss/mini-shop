@@ -1,10 +1,10 @@
-function initCheckoutPage() {
+async function initCheckoutPage() {
   try {
     const store = window.StudioMercatoStore;
 
     if (!store) return;
 
-    const { clearCart, formatPrice, getCartSummary, syncCartCount } = store;
+    const { clearCart, createOrder, formatPrice, getCartSummary, initStore, syncCartCount } = store;
     const checkoutItems = document.querySelector("#checkout-items");
     const checkoutSubtotal = document.querySelector("#checkout-subtotal");
     const checkoutShipping = document.querySelector("#checkout-shipping");
@@ -21,6 +21,8 @@ function initCheckoutPage() {
       return;
     }
 
+    await initStore();
+
     function renderCheckout() {
       const { items, subtotal, shipping, total } = getCartSummary();
 
@@ -33,7 +35,7 @@ function initCheckoutPage() {
           <article class="empty-state compact">
             <h3>還沒有商品</h3>
             <p>請先回首頁或購物車頁加入商品後再結帳。</p>
-            <a class="button button-secondary" href="./index.html?v=20260402c">回首頁</a>
+            <a class="button button-secondary" href="./index.html?v=20260402mvp1">回首頁</a>
           </article>
         `;
         return;
@@ -54,17 +56,39 @@ function initCheckoutPage() {
         .join("");
     }
 
-    checkoutForm.addEventListener("submit", (event) => {
+    checkoutForm.addEventListener("submit", async (event) => {
       event.preventDefault();
 
-      if (!getCartSummary().items.length) return;
+      const { items } = getCartSummary();
+      if (!items.length) return;
 
       const submitButton = checkoutForm.querySelector('button[type="submit"]');
-      submitButton.textContent = "訂單已送出";
+      const formData = new FormData(checkoutForm);
+      submitButton.textContent = "送出中...";
       submitButton.disabled = true;
-      clearCart();
-      syncCartCount();
-      renderCheckout();
+
+      try {
+        await createOrder({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          address: formData.get("address"),
+          phone: formData.get("phone"),
+          payment: formData.get("payment"),
+          notes: formData.get("notes") || "",
+          items: items.map((item) => ({
+            productId: item.id,
+            quantity: item.quantity,
+          })),
+        });
+
+        submitButton.textContent = "訂單已送出";
+        clearCart();
+        syncCartCount();
+        renderCheckout();
+      } catch (error) {
+        submitButton.textContent = error.message || "送出失敗";
+        submitButton.disabled = false;
+      }
     });
 
     syncCartCount();
@@ -73,7 +97,9 @@ function initCheckoutPage() {
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initCheckoutPage);
+  document.addEventListener("DOMContentLoaded", () => {
+    initCheckoutPage().catch(console.error);
+  });
 } else {
-  initCheckoutPage();
+  initCheckoutPage().catch(console.error);
 }

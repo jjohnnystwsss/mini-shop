@@ -1,12 +1,16 @@
-const { addToCart, formatPrice, getProductById, products, syncCartCount } =
-  window.StudioMercatoStore;
+async function initProductPage() {
+  const { addToCart, formatPrice, getProductById, getProducts, initStore, syncCartCount } =
+    window.StudioMercatoStore;
+  const productDetail = document.querySelector("#product-detail");
+  const params = new URLSearchParams(window.location.search);
+  const productId = params.get("id");
 
-const productDetail = document.querySelector("#product-detail");
-const params = new URLSearchParams(window.location.search);
-const productId = params.get("id");
-const product = getProductById(productId) || products[0];
+  await initStore();
+  const products = getProducts();
+  const product = getProductById(productId) || products[0];
 
-function renderProduct() {
+  if (!productDetail || !product) return;
+
   productDetail.innerHTML = `
     <div class="product-detail-art" style="background:${product.background}">
       <img class="product-visual product-visual-detail" src="${product.image}" alt="${product.name}" />
@@ -43,7 +47,7 @@ function renderProduct() {
       </div>
       <div class="hero-actions">
         <button class="button button-primary" id="detail-add" type="button">加入購物車</button>
-        <a class="button button-secondary" href="./cart.html?v=20260402c">直接前往購物車</a>
+        <a class="button button-secondary" href="./cart.html?v=20260402mvp1">直接前往購物車</a>
       </div>
       <ul class="spec-list">
         ${product.specs.map((spec) => `<li>${spec}</li>`).join("")}
@@ -55,7 +59,14 @@ function renderProduct() {
     addToCart(product.id, 1);
     syncCartCount();
   });
+
+  syncCartCount();
 }
 
-renderProduct();
-syncCartCount();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    initProductPage().catch(console.error);
+  });
+} else {
+  initProductPage().catch(console.error);
+}

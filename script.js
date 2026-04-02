@@ -43,7 +43,7 @@ function renderProducts(products, formatPrice) {
     .map(
       (product) => `
         <article class="product-card">
-          <a class="product-link" href="./product.html?id=${product.id}&v=20260402c">
+          <a class="product-link" href="./product.html?id=${product.id}&v=20260402mvp1">
             <div class="product-art" style="background:${product.background}">
               <img class="product-visual" src="${product.image}" alt="${product.name}" />
               <div class="product-shape">
@@ -66,7 +66,7 @@ function renderProducts(products, formatPrice) {
                 <small class="product-compare-price">${formatPrice(product.compareAtPrice)}</small>
               </div>
               <div class="product-meta-actions">
-                <a class="text-link" href="./product.html?id=${product.id}&v=20260402c">看詳情</a>
+                <a class="text-link" href="./product.html?id=${product.id}&v=20260402mvp1">看詳情</a>
                 <button class="button add-to-cart" type="button" data-add-id="${product.id}">
                   加入購物車
                 </button>
@@ -136,7 +136,7 @@ function closeCart(cartDrawer, backdrop) {
   backdrop.hidden = true;
 }
 
-function initHomePage() {
+async function initHomePage() {
   const store = window.StudioMercatoStore;
 
   if (!store) return;
@@ -145,7 +145,8 @@ function initHomePage() {
     addToCart,
     formatPrice,
     getCartSummary,
-    products,
+    getProducts,
+    initStore,
     syncCartCount,
     updateCartItemQuantity,
     removeFromCart,
@@ -162,6 +163,9 @@ function initHomePage() {
   if (!cartDrawer || !backdrop || !openCartButton || !closeCartButton || !searchInput || !sortSelect) {
     return;
   }
+
+  await initStore();
+  const products = getProducts();
 
   document.addEventListener("click", (event) => {
     const addButton = event.target.closest("[data-add-id]");
@@ -236,7 +240,9 @@ function initHomePage() {
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initHomePage);
+  document.addEventListener("DOMContentLoaded", () => {
+    initHomePage().catch(console.error);
+  });
 } else {
-  initHomePage();
+  initHomePage().catch(console.error);
 }

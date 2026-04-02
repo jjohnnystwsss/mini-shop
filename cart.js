@@ -1,4 +1,4 @@
-function initCartPage() {
+async function initCartPage() {
   try {
     const store = window.StudioMercatoStore;
 
@@ -10,6 +10,7 @@ function initCartPage() {
       clearCart,
       formatPrice,
       getCartSummary,
+      initStore,
       removeFromCart,
       syncCartCount,
       updateCartItemQuantity,
@@ -25,6 +26,8 @@ function initCartPage() {
       return;
     }
 
+    await initStore();
+
     function renderCartPage() {
       const { items, subtotal, shipping, total } = getCartSummary();
 
@@ -37,7 +40,7 @@ function initCartPage() {
           <article class="empty-state">
             <h2>你的購物車目前是空的</h2>
             <p>先回首頁挑幾件喜歡的選物，再回來看看。</p>
-            <a class="button button-primary" href="./index.html?v=20260402c">回首頁逛商品</a>
+            <a class="button button-primary" href="./index.html?v=20260402mvp1">回首頁逛商品</a>
           </article>
         `;
         return;
@@ -54,7 +57,7 @@ function initCartPage() {
                 <span class="product-tag">${item.tag}</span>
                 <h3>${item.name}</h3>
                 <p>${item.description}</p>
-                <a class="text-link" href="./product.html?id=${item.id}&v=20260402c">查看商品詳情</a>
+                <a class="text-link" href="./product.html?id=${item.id}&v=20260402mvp1">查看商品詳情</a>
               </div>
               <div class="cart-page-actions">
                 <div class="cart-item-controls">
@@ -103,7 +106,9 @@ function initCartPage() {
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initCartPage);
+  document.addEventListener("DOMContentLoaded", () => {
+    initCartPage().catch(console.error);
+  });
 } else {
-  initCartPage();
+  initCartPage().catch(console.error);
 }
